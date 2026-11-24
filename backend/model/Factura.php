@@ -119,6 +119,15 @@ class Factura {
         $this->total = round($this->subtotal + $this->ivaImporte, 2);
     }
 
+    // Devuelve el número que le toca a la factura nueva, por ejemplo F2026-0002
+    public static function generarNumero(): string {
+        // Cuenta las facturas que ya hay y le suma 1: si hay 1 factura, la nueva es la 2
+        $siguiente = count(self::listar()) + 1;
+
+        // str_pad() pone ceros a la izquierda hasta tener 4 cifras: 2 pasa a ser 0002
+        return 'F' . date('Y') . '-' . str_pad($siguiente, 4, '0', STR_PAD_LEFT);
+    }
+
     /**
      * Inserta la factura en la base de datos.
      *
