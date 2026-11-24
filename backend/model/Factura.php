@@ -107,6 +107,18 @@ class Factura {
         $this->$propiedad = $valor;
     }
 
+    // Calcula el subtotal, el importe del IVA y el total a partir de la mano de obra y los repuestos de la factura
+    public function calcularTotales(): void {
+        // El subtotal es lo que cuesta la reparación sin IVA
+        $this->subtotal = round($this->manoObra + $this->repuestos, 2);
+
+        // Calcula el IVA (el 21 % del subtotal) y lo redondea a dos decimales, porque son euros y céntimos
+        $this->ivaImporte = round($this->subtotal * $this->ivaPorcentaje / 100, 2);
+
+        // El total es lo que paga el cliente
+        $this->total = round($this->subtotal + $this->ivaImporte, 2);
+    }
+
     /**
      * Inserta la factura en la base de datos.
      *
