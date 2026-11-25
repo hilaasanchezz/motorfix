@@ -34,11 +34,8 @@ $success = true;
 $msg = "";
 $data = [];
 
-// De momento solo pueden entrar los clientes (oficina se añadirá en la semana 5)
-if ($usuarioAuth["rol"] !== "cliente") {
-    $success = false;
-    $msg = "No tienes permisos para acceder a esta sección";
-} else {
+// Cada rol tiene sus acciones: el cliente solo ve sus facturas y oficina las ve todas
+if ($usuarioAuth["rol"] === "cliente") {
     // Busca la ficha de cliente del usuario para saber qué facturas son suyas
     $cliente = Cliente::obtenerPorUsuario($usuarioAuth["id"]);
 
@@ -58,6 +55,22 @@ if ($usuarioAuth["rol"] !== "cliente") {
                 $msg = "Acción no soportada";
         }
     }
+} else if ($usuarioAuth["rol"] === "oficina") {
+    switch ($request["action"] ?? "") {
+        case "listar":
+            // Devuelve todas las facturas del taller
+            $data = Factura::listar();
+            $msg = "Facturas obtenidas correctamente";
+            break;
+
+        default:
+            $success = false;
+            $msg = "Acción no soportada";
+    }
+} else {
+    // El resto de roles no pueden entrar
+    $success = false;
+    $msg = "No tienes permisos para acceder a esta sección";
 }
 
 // Devuelve la respuesta con la estructura estándar
