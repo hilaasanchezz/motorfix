@@ -107,6 +107,27 @@ class Factura {
         $this->$propiedad = $valor;
     }
 
+    // Calcula el subtotal, el importe del IVA y el total a partir de la mano de obra y los repuestos de la factura
+    public function calcularTotales(): void {
+        // El subtotal es lo que cuesta la reparación sin IVA
+        $this->subtotal = round($this->manoObra + $this->repuestos, 2);
+
+        // Calcula el IVA (el 21 % del subtotal) y lo redondea a dos decimales, porque son euros y céntimos
+        $this->ivaImporte = round($this->subtotal * $this->ivaPorcentaje / 100, 2);
+
+        // El total es lo que paga el cliente
+        $this->total = round($this->subtotal + $this->ivaImporte, 2);
+    }
+
+    // Devuelve el número que le toca a la factura nueva, por ejemplo F2026-0002
+    public static function generarNumero(): string {
+        // Cuenta las facturas que ya hay y le suma 1: si hay 1 factura, la nueva es la 2
+        $siguiente = count(self::listar()) + 1;
+
+        // str_pad() pone ceros a la izquierda hasta tener 4 cifras: 2 pasa a ser 0002
+        return 'F' . date('Y') . '-' . str_pad($siguiente, 4, '0', STR_PAD_LEFT);
+    }
+
     /**
      * Inserta la factura en la base de datos.
      *

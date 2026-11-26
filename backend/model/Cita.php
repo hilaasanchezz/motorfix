@@ -339,6 +339,46 @@ class Cita {
         }
     }
 
+    // Devuelve el importe de la mano de obra de la cita: suma las horas por el precio por hora de todos sus trabajos
+    public function calcularManoObra(): float|false {
+        try {
+            $sql = "SELECT horas, precio_hora FROM trabajos WHERE cita_id = :cita_id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([':cita_id' => $this->id]);
+            $trabajos = $stmt->fetchAll();
+
+            // Si la cita no tiene trabajos, el bucle no da ninguna vuelta y el importe se queda en 0
+            $importe = 0;
+            for ($i = 0; $i < count($trabajos); $i++) {
+                $importe = $importe + $trabajos[$i]['horas'] * $trabajos[$i]['precio_hora'];
+            }
+            return $importe;
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    // Devuelve el importe de los repuestos de la cita: suma la cantidad por el precio unitario de cada uno
+    public function calcularRepuestos(): float|false {
+        try {
+            $sql = "SELECT cantidad, precio_unitario FROM cita_repuestos WHERE cita_id = :cita_id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([':cita_id' => $this->id]);
+            $repuestos = $stmt->fetchAll();
+
+            // Si la cita no tiene repuestos, el importe se queda en 0
+            $importe = 0;
+            for ($i = 0; $i < count($repuestos); $i++) {
+                $importe = $importe + $repuestos[$i]['cantidad'] * $repuestos[$i]['precio_unitario'];
+            }
+            return $importe;
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
     /**
      * Elimina la cita con el id actual.
      *

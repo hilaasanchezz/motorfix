@@ -216,7 +216,8 @@ form p.error,
     color: #c62828;
 }
 
-form p.exito {
+form p.exito,
+#mensaje-factura.exito {
     background-color: #e8f5e9;
     color: #2e7d32;
 }
