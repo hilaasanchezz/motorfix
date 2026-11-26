@@ -25,6 +25,7 @@ header('Content-Type: application/json; charset=UTF-8');
 // Comprueba el token y deja en $usuarioAuth los datos del usuario que ha iniciado sesión
 require_once __DIR__ . '/../auth.inc.php';
 require_once __DIR__ . '/../model/Cliente.php';
+require_once __DIR__ . '/../model/Cita.php';
 require_once __DIR__ . '/../model/Factura.php';
 
 // Lee el JSON que envía el fetch() y lo convierte en un array asociativo
@@ -61,6 +62,48 @@ if ($usuarioAuth["rol"] === "cliente") {
             // Devuelve todas las facturas del taller
             $data = Factura::listar();
             $msg = "Facturas obtenidas correctamente";
+            break;
+
+        case "generar":
+            $datos = $request["data"];
+
+            // Carga la cita de la BD para comprobar que existe y su estado
+            $cita = new Cita((int) $datos["cita_id"]);
+            $datosCita = $cita->obtener();
+
+            if ($datosCita === false) {
+                $success = false;
+                $msg = "No se ha encontrado la cita";
+            } else if ($datosCita["estado"] !== "finalizada") {
+                // Solo se facturan las reparaciones que el mecánico ya ha terminado
+                $success = false;
+                $msg = "Solo se puede facturar una cita finalizada";
+            } else {
+                // Calcula lo que cuestan las horas y los repuestos que ha imputado el mecánico
+                $manoObra = $cita->calcularManoObra();
+                $repuestos = $cita->calcularRepuestos();
+
+                if ($manoObra === false || $repuestos === false) {
+                    $success = false;
+                    $msg = "No se han podido calcular los importes";
+                } else if ($manoObra + $repuestos == 0) {
+                    // No deja crear una factura de 0 euros
+                    $success = false;
+                    $msg = "La cita no tiene horas ni repuestos que facturar";
+                } else {
+                    // Crea la factura con su número y calcula el subtotal, el IVA y el total
+                    $factura = new Factura(null, Factura::generarNumero(), (int) $datos["cita_id"], $manoObra, $repuestos);
+                    $factura->calcularTotales();
+
+                    // insertar() devuelve false si la cita ya tiene factura, porque cita_id no se puede repetir
+                    if ($factura->insertar() === false) {
+                        $success = false;
+                        $msg = "No se ha podido crear la factura (¿la cita ya está facturada?)";
+                    } else {
+                        $msg = "Factura creada correctamente";
+                    }
+                }
+            }
             break;
 
         default:
