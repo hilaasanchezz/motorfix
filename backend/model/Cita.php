@@ -340,6 +340,60 @@ class Cita {
     }
 
     /**
+     * Calcula el importe de la mano de obra de la cita con el id actual.
+     *
+     * Suma las horas por el precio por hora de cada uno de sus trabajos (tabla trabajos).
+     * Se usa al crear su factura.
+     *
+     * @return float|false El importe (0 si no tiene trabajos), o false si falla la consulta
+     */
+    public function calcularManoObra(): float|false {
+        try {
+            $sql = "SELECT horas, precio_hora FROM trabajos WHERE cita_id = :cita_id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([':cita_id' => $this->id]);
+            $trabajos = $stmt->fetchAll();
+
+            // Si la cita no tiene trabajos, el bucle no da ninguna vuelta y el importe se queda en 0
+            $importe = 0;
+            for ($i = 0; $i < count($trabajos); $i++) {
+                $importe = $importe + $trabajos[$i]['horas'] * $trabajos[$i]['precio_hora'];
+            }
+            return $importe;
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    /**
+     * Calcula el importe de los repuestos de la cita con el id actual.
+     *
+     * Suma la cantidad por el precio unitario de cada repuesto usado (tabla cita_repuestos).
+     * Se usa al crear su factura.
+     *
+     * @return float|false El importe (0 si no tiene repuestos), o false si falla la consulta
+     */
+    public function calcularRepuestos(): float|false {
+        try {
+            $sql = "SELECT cantidad, precio_unitario FROM cita_repuestos WHERE cita_id = :cita_id";
+
+            $stmt = $this->pdo->prepare($sql);
+            $stmt->execute([':cita_id' => $this->id]);
+            $repuestos = $stmt->fetchAll();
+
+            // Si la cita no tiene repuestos, el importe se queda en 0
+            $importe = 0;
+            for ($i = 0; $i < count($repuestos); $i++) {
+                $importe = $importe + $repuestos[$i]['cantidad'] * $repuestos[$i]['precio_unitario'];
+            }
+            return $importe;
+        } catch (PDOException $e) {
+            return false;
+        }
+    }
+
+    /**
      * Elimina la cita con el id actual.
      *
      * @return bool true si se ha eliminado, false si no existía o falla la consulta

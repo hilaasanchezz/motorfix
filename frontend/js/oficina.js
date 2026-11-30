@@ -3,7 +3,8 @@
  *
  * Gestiona el listado, el alta, la edición y el borrado de los clientes del taller,
  * el listado, el alta, la edición y el borrado de los vehículos de todos los clientes,
- * y el listado de todas las citas, el cambio de su estado y la asignación de mecánico.
+ * el listado de todas las citas, el cambio de su estado y la asignación de mecánico,
+ * el listado de todas las facturas y la creación de las de las citas finalizadas.
  *
  * @author Hilario Sánchez Pérez
  */
@@ -16,6 +17,9 @@ const urlVehiculo = "../../backend/sw/vehiculo_sw.php";
 
 // Dirección del servicio web de las citas
 const urlCita = "../../backend/sw/cita_sw.php";
+
+// Dirección del servicio web de las facturas
+const urlFactura = "../../backend/sw/factura_sw.php";
 
 // Id del cliente que se está editando, o null si el formulario está en modo añadir
 let clienteEditando = null;
@@ -600,9 +604,9 @@ function eliminarVehiculo(id) {
  *
  * Se llama desde cargarMecanicos(), cuando ya están cargados los clientes, los vehículos y los
  * mecánicos, y otra vez después de guardar una cita.
- * Pide a cita_sw.php la acción "listar", guarda las citas en la variable citas y crea una
+ * Pide a cita_sw.php la acción "listar", guarda las citas en la variable citas, crea una
  * fila por cada una con la fecha, la matrícula, el cliente, el motivo, el estado, el mecánico
- * y su botón "Gestionar".
+ * y su botón "Gestionar" (y "Facturar" si está finalizada), y carga las facturas.
  * Si falla, pone el mensaje en rojo.
  */
 function cargarCitas() {
@@ -630,6 +634,9 @@ function cargarCitas() {
 
         // Guarda las citas para poder rellenar el formulario al pulsar "Gestionar"
         citas = response.data;
+
+        // Carga las facturas ahora que ya están las citas
+        cargarFacturas();
 
         // Vacía la tabla antes de rellenarla para que no se repitan las filas
         const lista = document.getElementById("lista-citas");
@@ -688,6 +695,17 @@ function cargarCitas() {
                 gestionarCita(cita.id);
             });
             acciones.appendChild(gestionar);
+
+            // Las citas finalizadas tienen además el botón "Facturar", que crea su factura
+            if (cita.estado === "finalizada") {
+                const facturar = document.createElement("input");
+                facturar.type = "button";
+                facturar.value = "Facturar";
+                facturar.addEventListener("click", function () {
+                    generarFactura(cita.id);
+                });
+                acciones.appendChild(facturar);
+            }
 
             fila.appendChild(acciones);
             lista.appendChild(fila);
@@ -881,4 +899,129 @@ function rellenarMecanicosCita() {
         opt.textContent = mecanicos[i].nombre;
         select.appendChild(opt);
     }
+}
+
+/**
+ * Carga todas las facturas en la tabla "Facturas".
+ *
+ * Se llama desde cargarCitas(), cuando ya están cargados los vehículos y las citas, que hacen
+ * falta para poner la matrícula, y otra vez después de crear una factura. Pide a factura_sw.php la acción "listar" y crea una fila por
+ * cada factura con el número, la fecha, la matrícula, la mano de obra, los repuestos, el
+ * subtotal, el IVA, el total y el estado. Si falla, pone el mensaje en rojo.
+ */
+function cargarFacturas() {
+    // Prepara la petición para listar las facturas con el token guardado en localStorage
+    let request = { action: "listar", auth_key: localStorage.getItem("auth_key") };
+
+    // Envía la petición por POST a factura_sw.php
+    fetch(urlFactura, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    // Convierte el texto que devuelve el servidor en un objeto de JavaScript
+    .then((res) => res.json())
+    .then((response) => {
+        if (!response.success) {
+            // Si el servidor no devuelve las facturas pone su mensaje en rojo
+            const mensaje = document.getElementById("mensaje-factura");
+            mensaje.textContent = response.msg;
+            mensaje.className = "error";
+            return;
+        }
+
+        // Vacía la tabla antes de rellenarla para que no se repitan las filas
+        const lista = document.getElementById("lista-facturas");
+        lista.textContent = "";
+
+        // Crea una fila por cada factura con sus datos en el mismo orden que la cabecera
+        for (let i = 0; i < response.data.length; i++) {
+            const factura = response.data[i];
+            const fila = document.createElement("tr");
+
+            /* La factura solo guarda el id de su cita, así que busca esa cita en las citas
+               cargadas, y el vehículo de la cita en los vehículos, para poner su matrícula */
+            let matricula = "";
+            for (let j = 0; j < citas.length; j++) {
+                if (citas[j].id === factura.cita_id) {
+                    for (let k = 0; k < vehiculos.length; k++) {
+                        if (vehiculos[k].id === citas[j].vehiculo_id) {
+                            matricula = vehiculos[k].matricula;
+                        }
+                    }
+                }
+            }
+
+            const datos = [factura.numero, factura.fecha, matricula, factura.mano_obra, factura.repuestos,
+                           factura.subtotal, factura.iva_importe, factura.total, factura.estado];
+            for (let j = 0; j < datos.length; j++) {
+                const celda = document.createElement("td");
+                celda.textContent = datos[j];
+                fila.appendChild(celda);
+            }
+
+            lista.appendChild(fila);
+        }
+    })
+    // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
+    .catch((error) => {
+        console.error("Error:", error);
+        const mensaje = document.getElementById("mensaje-factura");
+        mensaje.textContent = "No se ha podido conectar con el servidor";
+        mensaje.className = "error";
+    });
+}
+
+/**
+ * Crea la factura de una cita finalizada.
+ *
+ * Se llama desde el botón "Facturar" de la tabla "Citas". Envía a factura_sw.php la acción
+ * "generar" con el id de la cita (los importes los calcula el servidor) y pone su mensaje en
+ * verde o en rojo. Si va bien, vuelve a cargar la tabla de facturas.
+ *
+ * @param {number} citaId Id de la cita que se va a facturar
+ */
+function generarFactura(citaId) {
+    const mensaje = document.getElementById("mensaje-factura");
+
+    // Prepara la petición con el id de la cita
+    let request = {
+        action: "generar",
+        auth_key: localStorage.getItem("auth_key"),
+        data: {
+            cita_id: citaId,
+        },
+    };
+
+    // Envía la petición por POST a factura_sw.php
+    fetch(urlFactura, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    // Convierte el texto que devuelve el servidor en un objeto de JavaScript
+    .then((res) => res.json())
+    .then((response) => {
+        // Pone el mensaje del servidor en verde si ha ido bien o en rojo si no
+        mensaje.textContent = response.msg;
+
+        if (response.success) {
+            mensaje.className = "exito";
+
+            // Vuelve a cargar la tabla para que se vea la factura nueva
+            cargarFacturas();
+        } else {
+            mensaje.className = "error";
+        }
+    })
+    // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
+    .catch((error) => {
+        console.error("Error:", error);
+        mensaje.textContent = "No se ha podido conectar con el servidor";
+        mensaje.className = "error";
+    });
 }

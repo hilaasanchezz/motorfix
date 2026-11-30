@@ -21,6 +21,7 @@
             <li><a href="#clientes">Clientes</a></li>
             <li><a href="#vehiculos">Vehículos</a></li>
             <li><a href="#citas">Citas</a></li>
+            <li><a href="#facturas">Facturas</a></li>
         </ul>
     </nav>
 
@@ -196,6 +197,33 @@
 
                 <input type="button" value="Guardar" id="guardar-cita" onClick="guardarCita()">
             </form>
+        </section>
+
+        <!-- Sección de facturas: listado de todas las facturas con su desglose -->
+        <section id="facturas">
+            <h2>Facturas</h2>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Número</th>
+                        <th>Fecha</th>
+                        <th>Matrícula</th>
+                        <th>Mano de obra</th>
+                        <th>Repuestos</th>
+                        <th>Subtotal</th>
+                        <th>IVA</th>
+                        <th>Total</th>
+                        <th>Estado</th>
+                    </tr>
+                </thead>
+                <!-- Aquí se mostrarán todas las facturas -->
+                <tbody id="lista-facturas">
+                </tbody>
+            </table>
+
+            <!-- Aquí se mostrarán los mensajes de error o de éxito -->
+            <p id="mensaje-factura"></p>
         </section>
     </main>
 </body>
