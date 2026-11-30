@@ -1,19 +1,29 @@
 <?php
 
 /**
- * Servicio web de las facturas del cliente que ha iniciado sesión (solo para consultarlas).
+ * Servicio web de las facturas (panel de cliente y panel de oficina).
  *
- * Recibe por POST un JSON con la acción y el token (auth_key), y devuelve siempre
- * un JSON con la estructura {success, msg, data}. Solo pueden usarlo los usuarios
- * con rol cliente, y cada cliente solo ve las facturas de las citas de sus vehículos.
+ * Recibe por POST un JSON con la acción, el token (auth_key) y sus datos, y devuelve
+ * siempre un JSON con la estructura {success, msg, data}. Pueden usarlo los usuarios
+ * con rol cliente, que solo ven las facturas de las citas de sus vehículos, y los de
+ * oficina, que ven todas las facturas y las crean.
  *
- * Acciones:
+ * Acciones del rol cliente:
  * - listar: devuelve en data las facturas del cliente, de la más reciente a la más
  *   antigua, con número, fecha, subtotal, IVA, total y estado.
  *
- * Ejemplo de petición:
+ * Acciones del rol oficina:
+ * - listar: devuelve en data todas las facturas, ordenadas por fecha, con su desglose.
+ * - generar: crea la factura de una cita finalizada. Calcula la mano de obra y los
+ *   repuestos imputados por el mecánico, el número, el subtotal, el IVA (21 %) y el total.
+ *   No deja facturar una cita sin horas ni repuestos ni una que ya tiene factura.
+ *   data: cita_id
+ *   Devuelve solo success y msg.
+ *
+ * Ejemplos de petición:
  * <code>
  * {"action": "listar", "auth_key": "..."}
+ * {"action": "generar", "auth_key": "...", "data": {"cita_id": 22}}
  * </code>
  *
  * @author Hilario Sánchez Pérez

@@ -107,7 +107,12 @@ class Factura {
         $this->$propiedad = $valor;
     }
 
-    // Calcula el subtotal, el importe del IVA y el total a partir de la mano de obra y los repuestos de la factura
+    /**
+     * Calcula el subtotal, el importe del IVA y el total de la factura.
+     *
+     * Parte de la mano de obra, los repuestos y el porcentaje de IVA del objeto (21 si no se
+     * indica) y guarda los tres importes redondeados a dos decimales. No guarda nada en la BD.
+     */
     public function calcularTotales(): void {
         // El subtotal es lo que cuesta la reparación sin IVA
         $this->subtotal = round($this->manoObra + $this->repuestos, 2);
@@ -119,7 +124,14 @@ class Factura {
         $this->total = round($this->subtotal + $this->ivaImporte, 2);
     }
 
-    // Devuelve el número que le toca a la factura nueva, por ejemplo F2026-0002
+    /**
+     * Genera el número de la factura nueva.
+     *
+     * Cuenta las facturas que hay y le suma 1, y lo pone con la F, el año actual y 4 cifras.
+     * Por ejemplo, si hay una factura, devuelve F2026-0002.
+     *
+     * @return string El número de la factura nueva
+     */
     public static function generarNumero(): string {
         // Cuenta las facturas que ya hay y le suma 1: si hay 1 factura, la nueva es la 2
         $siguiente = count(self::listar()) + 1;
@@ -131,7 +143,8 @@ class Factura {
     /**
      * Inserta la factura en la base de datos.
      *
-     * Guarda los importes tal como están en el objeto, sin calcularlos.
+     * Guarda los importes tal como están en el objeto, sin calcularlos
+     * (se calculan antes con calcularTotales()).
      *
      * @return int|false El id de la nueva factura, o false si el estado no es válido
      *                   o falla la consulta (por ejemplo, si el número o la cita ya tienen factura)

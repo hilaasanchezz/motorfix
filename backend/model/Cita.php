@@ -339,7 +339,14 @@ class Cita {
         }
     }
 
-    // Devuelve el importe de la mano de obra de la cita: suma las horas por el precio por hora de todos sus trabajos
+    /**
+     * Calcula el importe de la mano de obra de la cita con el id actual.
+     *
+     * Suma las horas por el precio por hora de cada uno de sus trabajos (tabla trabajos).
+     * Se usa al crear su factura.
+     *
+     * @return float|false El importe (0 si no tiene trabajos), o false si falla la consulta
+     */
     public function calcularManoObra(): float|false {
         try {
             $sql = "SELECT horas, precio_hora FROM trabajos WHERE cita_id = :cita_id";
@@ -359,7 +366,14 @@ class Cita {
         }
     }
 
-    // Devuelve el importe de los repuestos de la cita: suma la cantidad por el precio unitario de cada uno
+    /**
+     * Calcula el importe de los repuestos de la cita con el id actual.
+     *
+     * Suma la cantidad por el precio unitario de cada repuesto usado (tabla cita_repuestos).
+     * Se usa al crear su factura.
+     *
+     * @return float|false El importe (0 si no tiene repuestos), o false si falla la consulta
+     */
     public function calcularRepuestos(): float|false {
         try {
             $sql = "SELECT cantidad, precio_unitario FROM cita_repuestos WHERE cita_id = :cita_id";
