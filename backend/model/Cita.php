@@ -173,6 +173,22 @@ class Cita {
         }
     }
 
+    // Devuelve solo las citas de una página, ordenadas por fecha
+    public static function listarPagina(int $limite, int $offset): array {
+        try {
+            /* LIMIT dice cuántas citas se devuelven como máximo y OFFSET
+               cuántas se saltan desde el principio */
+            $sql = "SELECT id, vehiculo_id, mecanico_id, fecha_solicitud, fecha_cita, motivo, estado, observaciones
+                    FROM citas ORDER BY fecha_cita LIMIT :limite OFFSET :offset";
+
+            $stmt = Conection::getInstance()->getPDO()->prepare($sql);
+            $stmt->execute([':limite' => $limite, ':offset' => $offset]);
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
     /**
      * Devuelve las citas de los vehículos de un cliente, de la más reciente a la más antigua.
      *

@@ -133,6 +133,20 @@ if ($usuarioAuth["rol"] === "cliente") {
             $msg = "Citas obtenidas correctamente";
             break;
 
+        case "listar_pagina":
+            // Cada página tiene 5 citas, así que se salta las citas de las páginas anteriores
+            $pagina = (int) $request["data"]["pagina"];
+            $offset = ($pagina - 1) * 5;
+
+            if ($pagina < 1) {
+                $success = false;
+                $msg = "La página no es válida";
+            } else {
+                $data = Cita::listarPagina(5, $offset);
+                $msg = "Citas obtenidas correctamente";
+            }
+            break;
+
         case "mecanicos":
             // Devuelve los usuarios con rol mecánico (id y nombre) para poder asignarlos a las citas
             $data = Usuario::listarPorRol("mecanico");
