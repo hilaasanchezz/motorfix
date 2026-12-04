@@ -42,6 +42,9 @@ let citas = [];
 // Mecánicos del taller, para el desplegable de "Gestionar cita" y la columna "Mecánico"
 let mecanicos = [];
 
+// Página de la tabla "Citas" que se está viendo (cada página tiene 5 citas)
+let paginaCitas = 1;
+
 /**
  * Carga todos los clientes en la tabla "Clientes".
  *
@@ -600,13 +603,12 @@ function eliminarVehiculo(id) {
 }
 
 /**
- * Carga todas las citas en la tabla "Citas".
+ * Carga todas las citas en la variable citas.
  *
  * Se llama desde cargarMecanicos(), cuando ya están cargados los clientes, los vehículos y los
  * mecánicos, y otra vez después de guardar una cita.
- * Pide a cita_sw.php la acción "listar", guarda las citas en la variable citas, crea una
- * fila por cada una con la fecha, la matrícula, el cliente, el motivo, el estado, el mecánico
- * y su botón "Gestionar" (y "Facturar" si está finalizada), y carga las facturas.
+ * Pide a cita_sw.php la acción "listar", guarda las citas en la variable citas, carga las
+ * facturas y pone en la tabla la página de citas que se está viendo con cargarPaginaCitas().
  * Si falla, pone el mensaje en rojo.
  */
 function cargarCitas() {
@@ -637,6 +639,53 @@ function cargarCitas() {
 
         // Carga las facturas ahora que ya están las citas
         cargarFacturas();
+
+        // Pone en la tabla solo las citas de la página que se está viendo
+        cargarPaginaCitas();
+    })
+    // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
+    .catch((error) => {
+        console.error("Error:", error);
+        const mensaje = document.getElementById("mensaje-cita");
+        mensaje.textContent = "No se ha podido conectar con el servidor";
+        mensaje.className = "error";
+    });
+}
+
+/**
+ * Carga en la tabla "Citas" las 5 citas de la página que se está viendo.
+ *
+ * Se llama desde cargarCitas() y desde los botones "Anterior" y "Siguiente".
+ * Pide a cita_sw.php la acción "listar_pagina" con el número de página (paginaCitas),
+ * pone "Página N" entre los botones y crea una fila por cada cita con la fecha, la
+ * matrícula, el cliente, el motivo, el estado, el mecánico y su botón "Gestionar"
+ * (y "Facturar" si está finalizada). Si falla, pone el mensaje en rojo.
+ */
+function cargarPaginaCitas() {
+    // Prepara la petición para listar las citas de la página con el token guardado en localStorage
+    let request = { action: "listar_pagina", auth_key: localStorage.getItem("auth_key"), data: { pagina: paginaCitas } };
+
+    // Envía la petición por POST a cita_sw.php
+    fetch(urlCita, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    // Convierte el texto que devuelve el servidor en un objeto de JavaScript
+    .then((res) => res.json())
+    .then((response) => {
+        if (!response.success) {
+            // Si el servidor no devuelve las citas pone su mensaje en rojo
+            const mensaje = document.getElementById("mensaje-cita");
+            mensaje.textContent = response.msg;
+            mensaje.className = "error";
+            return;
+        }
+
+        // Pone el número de la página que se está viendo entre los dos botones
+        document.getElementById("pagina-citas").textContent = "Página " + paginaCitas;
 
         // Vacía la tabla antes de rellenarla para que no se repitan las filas
         const lista = document.getElementById("lista-citas");
@@ -718,6 +767,33 @@ function cargarCitas() {
         mensaje.textContent = "No se ha podido conectar con el servidor";
         mensaje.className = "error";
     });
+}
+
+/**
+ * Vuelve a la página anterior de la tabla "Citas".
+ *
+ * Se llama desde el botón "Anterior". Si no se está en la primera página, resta 1
+ * a paginaCitas y vuelve a cargar la tabla.
+ */
+function paginaAnteriorCitas() {
+    if (paginaCitas > 1) {
+        paginaCitas--;
+        cargarPaginaCitas();
+    }
+}
+
+/**
+ * Pasa a la página siguiente de la tabla "Citas".
+ *
+ * Se llama desde el botón "Siguiente". Si quedan citas después de esta página
+ * (paginaCitas * 5 es menor que el total de citas cargadas), suma 1 a paginaCitas
+ * y vuelve a cargar la tabla.
+ */
+function paginaSiguienteCitas() {
+    if (paginaCitas * 5 < citas.length) {
+        paginaCitas++;
+        cargarPaginaCitas();
+    }
 }
 
 /**

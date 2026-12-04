@@ -174,6 +174,31 @@ class Cita {
     }
 
     /**
+     * Devuelve solo las citas de una página, ordenadas por fecha.
+     *
+     * Usa LIMIT para devolver como máximo $limite citas y OFFSET para saltarse las
+     * $offset primeras, así cada página trae solo sus citas.
+     *
+     * @param int $limite Número máximo de citas que se devuelven (las citas de cada página)
+     * @param int $offset Número de citas que se saltan desde el principio
+     * @return array Lista de citas de esa página, vacía si no hay ninguna o falla la consulta
+     */
+    public static function listarPagina(int $limite, int $offset): array {
+        try {
+            /* LIMIT dice cuántas citas se devuelven como máximo y OFFSET
+               cuántas se saltan desde el principio */
+            $sql = "SELECT id, vehiculo_id, mecanico_id, fecha_solicitud, fecha_cita, motivo, estado, observaciones
+                    FROM citas ORDER BY fecha_cita LIMIT :limite OFFSET :offset";
+
+            $stmt = Conection::getInstance()->getPDO()->prepare($sql);
+            $stmt->execute([':limite' => $limite, ':offset' => $offset]);
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    /**
      * Devuelve las citas de los vehículos de un cliente, de la más reciente a la más antigua.
      *
      * Como las citas solo guardan el vehiculo_id, se unen con la tabla vehiculos (JOIN)

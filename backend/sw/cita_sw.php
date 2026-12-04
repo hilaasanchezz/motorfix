@@ -11,6 +11,8 @@
  *
  * Acciones del rol oficina:
  * - listar: devuelve en data todas las citas, ordenadas por fecha.
+ * - listar_pagina: devuelve en data las 5 citas de una página, ordenadas por fecha.
+ *   data: pagina (1 o más)
  * - mecanicos: devuelve en data los mecánicos (id y nombre) para asignarlos a las citas.
  * - actualizar: cambia el estado de una cita a pendiente, confirmada o cancelada, y le
  *   asigna un mecánico (o ninguno si mecanico_id llega vacío). No se puede si la cita está
@@ -131,6 +133,20 @@ if ($usuarioAuth["rol"] === "cliente") {
             // Devuelve todas las citas del taller
             $data = Cita::listar();
             $msg = "Citas obtenidas correctamente";
+            break;
+
+        case "listar_pagina":
+            // Cada página tiene 5 citas, así que se salta las citas de las páginas anteriores
+            $pagina = (int) $request["data"]["pagina"];
+            $offset = ($pagina - 1) * 5;
+
+            if ($pagina < 1) {
+                $success = false;
+                $msg = "La página no es válida";
+            } else {
+                $data = Cita::listarPagina(5, $offset);
+                $msg = "Citas obtenidas correctamente";
+            }
             break;
 
         case "mecanicos":
