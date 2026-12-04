@@ -170,8 +170,13 @@ select:focus {
     outline: none;
 }
 
-/* Botones de los formularios en naranja, en su propia fila */
-form input[type="button"] {
+/* Botones de los formularios en naranja, en su propia fila.
+   Los del paginador de citas y los de las filas de las tablas van fuera de un formulario,
+   por eso se añaden aparte */
+form input[type="button"],
+#anterior-citas,
+#siguiente-citas,
+td input[type="button"] {
     grid-column: 1 / -1;
     justify-self: start;
     padding: 12px 25px;
@@ -186,12 +191,33 @@ form input[type="button"] {
     transition: background-color 0.2s, transform 0.1s;
 }
 
-form input[type="button"]:hover {
+form input[type="button"]:hover,
+#anterior-citas:hover,
+#siguiente-citas:hover,
+td input[type="button"]:hover {
     background-color: #e06f00;
 }
 
-form input[type="button"]:active {
+form input[type="button"]:active,
+#anterior-citas:active,
+#siguiente-citas:active,
+td input[type="button"]:active {
     transform: scale(0.98);
+}
+
+/* Botones de las filas de las tablas (Editar, Eliminar, Gestionar...): más pequeños y separados entre sí */
+td input[type="button"] {
+    margin: 2px;
+    padding: 6px 12px;
+    font-size: 12px;
+}
+
+/* Paginador de citas: separado de la tabla y con los botones en la misma fila que el número de página */
+#paginador-citas {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 15px;
 }
 
 /* Mensajes de error o de éxito: solo se ven cuando tienen texto.
