@@ -11,6 +11,8 @@
  *
  * Acciones del rol oficina:
  * - listar: devuelve en data todas las citas, ordenadas por fecha.
+ * - listar_pagina: devuelve en data las 5 citas de una página, ordenadas por fecha.
+ *   data: pagina (1 o más)
  * - mecanicos: devuelve en data los mecánicos (id y nombre) para asignarlos a las citas.
  * - actualizar: cambia el estado de una cita a pendiente, confirmada o cancelada, y le
  *   asigna un mecánico (o ninguno si mecanico_id llega vacío). No se puede si la cita está

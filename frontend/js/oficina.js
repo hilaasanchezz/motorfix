@@ -652,7 +652,15 @@ function cargarCitas() {
     });
 }
 
-// Pide al servidor las 5 citas de la página que se está viendo y las pone en la tabla "Citas"
+/**
+ * Carga en la tabla "Citas" las 5 citas de la página que se está viendo.
+ *
+ * Se llama desde cargarCitas() y desde los botones "Anterior" y "Siguiente".
+ * Pide a cita_sw.php la acción "listar_pagina" con el número de página (paginaCitas),
+ * pone "Página N" entre los botones y crea una fila por cada cita con la fecha, la
+ * matrícula, el cliente, el motivo, el estado, el mecánico y su botón "Gestionar"
+ * (y "Facturar" si está finalizada). Si falla, pone el mensaje en rojo.
+ */
 function cargarPaginaCitas() {
     // Prepara la petición para listar las citas de la página con el token guardado en localStorage
     let request = { action: "listar_pagina", auth_key: localStorage.getItem("auth_key"), data: { pagina: paginaCitas } };
@@ -761,7 +769,12 @@ function cargarPaginaCitas() {
     });
 }
 
-// Vuelve a la página anterior de citas, si no se está ya en la primera
+/**
+ * Vuelve a la página anterior de la tabla "Citas".
+ *
+ * Se llama desde el botón "Anterior". Si no se está en la primera página, resta 1
+ * a paginaCitas y vuelve a cargar la tabla.
+ */
 function paginaAnteriorCitas() {
     if (paginaCitas > 1) {
         paginaCitas--;
@@ -769,7 +782,13 @@ function paginaAnteriorCitas() {
     }
 }
 
-// Pasa a la página siguiente de citas, si quedan citas por ver después de esta página
+/**
+ * Pasa a la página siguiente de la tabla "Citas".
+ *
+ * Se llama desde el botón "Siguiente". Si quedan citas después de esta página
+ * (paginaCitas * 5 es menor que el total de citas cargadas), suma 1 a paginaCitas
+ * y vuelve a cargar la tabla.
+ */
 function paginaSiguienteCitas() {
     if (paginaCitas * 5 < citas.length) {
         paginaCitas++;
