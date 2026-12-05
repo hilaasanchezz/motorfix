@@ -4,11 +4,13 @@
  * Envía los datos del formulario a auth_sw.php con fetch() para crear la cuenta
  * de cliente, guarda el token (auth_key) en localStorage y lleva al cliente a su panel.
  *
+ * Usa las funciones comunes de comun.js (ponerMensaje y ponerErrorConexion).
+ *
  * @author Hilario Sánchez Pérez
  */
 
 // Dirección del servicio web de autenticación (sube de frontend/html/ a backend/sw/)
-const url = "../../backend/sw/auth_sw.php";
+const urlAuth = "../../backend/sw/auth_sw.php";
 
 /**
  * Crea la cuenta de cliente con los datos del formulario.
@@ -34,7 +36,7 @@ function registro() {
 
     /* Envía la petición por POST sin recargar la página. JSON.stringify() convierte
        el objeto en texto, que es lo que viaja entre el navegador y el servidor */
-    fetch(url, {
+    fetch(urlAuth, {
         method: "POST",
         body: JSON.stringify(request),
         headers: {
@@ -46,7 +48,7 @@ function registro() {
     .then((response) => {
         if (!response.success) {
             // Si no se ha podido crear la cuenta muestra el mensaje del servidor en rojo
-            mostrarMensaje(response.msg, false);
+            ponerMensaje("mensaje", response.msg, "error");
             return;
         }
 
@@ -56,25 +58,11 @@ function registro() {
             localStorage.setItem("auth_key", response.data.auth_key);
             window.location.href = "cliente.html";
         } else {
-            mostrarMensaje(response.msg, true);
+            ponerMensaje("mensaje", response.msg, "exito");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        mostrarMensaje("No se ha podido conectar con el servidor", false);
+        ponerErrorConexion("mensaje", error);
     });
-}
-
-/**
- * Escribe el texto en el párrafo #mensaje y le pone la clase "exito" o "error"
- * para que login.css lo ponga en verde o en rojo.
- *
- * @param {string}  texto Mensaje que se muestra
- * @param {boolean} exito true para verde (éxito), false para rojo (error)
- */
-function mostrarMensaje(texto, exito) {
-    const mensaje = document.getElementById("mensaje");
-    mensaje.textContent = texto;
-    mensaje.className = exito ? "exito" : "error";
 }
