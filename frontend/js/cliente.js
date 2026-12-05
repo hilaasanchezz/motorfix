@@ -4,6 +4,9 @@
  * Gestiona el listado, el alta, la edición y el borrado de vehículos, el listado
  * y la solicitud de citas, y la consulta de facturas.
  *
+ * Usa las funciones comunes de comun.js (ponerMensaje, ponerErrorConexion, anadirCeldas
+ * y anadirOpcion).
+ *
  * @author Hilario Sánchez Pérez
  */
 
@@ -28,8 +31,7 @@ let vehiculos = [];
  * Se llama al abrir cliente.html con onLoad="cargarVehiculos(); cargarCitas(); cargarFacturas()"
  * en el body, y otra vez después de añadir, editar o eliminar un vehículo. Pide a vehiculo_sw.php la
  * acción "listar", guarda los vehículos en la variable vehiculos, rellena el desplegable
- * de "Pedir cita" y crea una fila por cada uno con sus botones "Editar" y "Eliminar".
- * Si falla, muestra el mensaje en rojo.
+ * de "Pedir cita" y pone los vehículos en la tabla. Si falla, pone el mensaje en rojo.
  */
 function cargarVehiculos() {
     /* Prepara la petición para listar los vehículos con el token guardado en
@@ -47,12 +49,9 @@ function cargarVehiculos() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        const mensaje = document.getElementById("mensaje-vehiculo");
-
         if (!response.success) {
-            // Si el servidor no devuelve los vehículos muestra su mensaje en rojo
-            mensaje.textContent = response.msg;
-            mensaje.className = "error";
+            // Si el servidor no devuelve los vehículos pone su mensaje en rojo
+            ponerMensaje("mensaje-vehiculo", response.msg, "error");
             return;
         }
 
@@ -62,62 +61,64 @@ function cargarVehiculos() {
         // Pone los mismos vehículos en el desplegable del formulario "Pedir cita"
         rellenarVehiculosCita();
 
-        // Vacía la tabla antes de rellenarla para que no se repitan las filas
-        const lista = document.getElementById("lista-vehiculos");
-        lista.textContent = "";
-
-        // Crea una fila por cada vehículo con sus datos en el mismo orden que la cabecera
-        response.data.forEach((vehiculo) => {
-            const fila = document.createElement("tr");
-
-            const datos = [vehiculo.matricula, vehiculo.marca, vehiculo.modelo, vehiculo.anio,
-                           vehiculo.color, vehiculo.kilometros, vehiculo.combustible];
-            datos.forEach((dato) => {
-                const celda = document.createElement("td");
-                celda.textContent = dato;
-                fila.appendChild(celda);
-            });
-
-            /* Crea la última celda con los botones "Editar" y "Eliminar". Cada botón tiene un
-               addEventListener que, al hacer clic, llama a su función con el id de este vehículo,
-               por ejemplo editarVehiculo(1), para que sepa qué vehículo tiene que editar o eliminar */
-            const acciones = document.createElement("td");
-
-            const editar = document.createElement("input");
-            editar.type = "button";
-            editar.value = "Editar";
-            editar.addEventListener("click", function () {
-                editarVehiculo(vehiculo.id);
-            });
-            acciones.appendChild(editar);
-
-            const eliminar = document.createElement("input");
-            eliminar.type = "button";
-            eliminar.value = "Eliminar";
-            eliminar.addEventListener("click", function () {
-                eliminarVehiculo(vehiculo.id);
-            });
-            acciones.appendChild(eliminar);
-
-            fila.appendChild(acciones);
-            lista.appendChild(fila);
-        });
+        ponerTablaVehiculos();
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-vehiculo");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-vehiculo", error);
     });
+}
+
+/**
+ * Pone en la tabla "Mis vehículos" una fila por cada vehículo cargado.
+ *
+ * Cada fila tiene los datos del vehículo en el mismo orden que la cabecera y los botones
+ * "Editar" y "Eliminar".
+ */
+function ponerTablaVehiculos() {
+    // Vacía la tabla antes de rellenarla para que no se repitan las filas
+    const tabla = document.getElementById("lista-vehiculos");
+    tabla.textContent = "";
+
+    for (let i = 0; i < vehiculos.length; i++) {
+        const vehiculo = vehiculos[i];
+        const fila = document.createElement("tr");
+
+        anadirCeldas(fila, [vehiculo.matricula, vehiculo.marca, vehiculo.modelo, vehiculo.anio,
+                            vehiculo.color, vehiculo.kilometros, vehiculo.combustible]);
+
+        /* Crea la última celda con los botones "Editar" y "Eliminar". Cada botón tiene un
+           addEventListener que, al hacer clic, llama a su función con el id de este vehículo,
+           por ejemplo editarVehiculo(1), para que sepa qué vehículo tiene que editar o eliminar */
+        const celdaBotones = document.createElement("td");
+
+        const editar = document.createElement("input");
+        editar.type = "button";
+        editar.value = "Editar";
+        editar.addEventListener("click", function () {
+            editarVehiculo(vehiculo.id);
+        });
+        celdaBotones.appendChild(editar);
+
+        const eliminar = document.createElement("input");
+        eliminar.type = "button";
+        eliminar.value = "Eliminar";
+        eliminar.addEventListener("click", function () {
+            eliminarVehiculo(vehiculo.id);
+        });
+        celdaBotones.appendChild(eliminar);
+
+        fila.appendChild(celdaBotones);
+        tabla.appendChild(fila);
+    }
 }
 
 /**
  * Prepara el formulario para editar un vehículo.
  *
- * Se llama desde el botón "Editar" de cada fila con onClick="editarVehiculo(id)".
- * Rellena el formulario con los datos del vehículo, guarda su id en vehiculoEditando
- * y cambia el texto del botón a "Guardar cambios". No envía nada al servidor.
+ * Se llama desde el botón "Editar" de cada fila de la tabla "Mis vehículos". Rellena el
+ * formulario con los datos del vehículo, guarda su id en vehiculoEditando y cambia el texto
+ * del botón a "Guardar cambios". No envía nada al servidor.
  *
  * @param {number} id Id del vehículo que se va a editar
  */
@@ -146,10 +147,19 @@ function editarVehiculo(id) {
 }
 
 /**
+ * Vacía el formulario de vehículos y lo deja otra vez en modo añadir.
+ */
+function vaciarFormularioVehiculo() {
+    document.getElementById("form-vehiculo").reset();
+    vehiculoEditando = null;
+    document.getElementById("anadir-vehiculo").value = "Añadir vehículo";
+}
+
+/**
  * Guarda el vehículo del formulario: lo añade si es nuevo o lo actualiza si se está editando.
  *
  * Se llama desde el botón del formulario con onClick="guardarVehiculo()". Envía a
- * vehiculo_sw.php la acción "insertar" o "actualizar" según vehiculoEditando y muestra
+ * vehiculo_sw.php la acción "insertar" o "actualizar" según vehiculoEditando y pone
  * el mensaje del servidor en verde o en rojo. Si va bien, vacía el formulario, lo deja
  * en modo añadir y vuelve a cargar la tabla.
  */
@@ -189,37 +199,30 @@ function guardarVehiculo() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Muestra el mensaje del servidor en verde si ha ido bien o en rojo si no
-        const mensaje = document.getElementById("mensaje-vehiculo");
-        mensaje.textContent = response.msg;
-        mensaje.className = response.success ? "exito" : "error";
-
         if (response.success) {
-            /* Vacía el formulario, lo deja otra vez en modo añadir y vuelve a cargar
-               la tabla para que se vean los cambios */
-            document.getElementById("form-vehiculo").reset();
-            vehiculoEditando = null;
-            document.getElementById("anadir-vehiculo").value = "Añadir vehículo";
+            // Si ha ido bien pone el mensaje en verde, vacía el formulario y vuelve a cargar la tabla
+            ponerMensaje("mensaje-vehiculo", response.msg, "exito");
+            vaciarFormularioVehiculo();
             cargarVehiculos();
+        } else {
+            // Si no, pone el mensaje en rojo
+            ponerMensaje("mensaje-vehiculo", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-vehiculo");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-vehiculo", error);
     });
 }
 
 /**
  * Elimina un vehículo del cliente después de pedir confirmación.
  *
- * Se llama desde el botón "Eliminar" de cada fila con onClick="eliminarVehiculo(id)".
- * Si el usuario acepta, envía a vehiculo_sw.php la acción "eliminar" y muestra el mensaje
- * del servidor en verde o en rojo. Si va bien, vuelve a cargar las tablas de vehículos y de
- * citas (las citas del vehículo se borran con él) y, si se estaba editando ese vehículo,
- * deja el formulario en modo añadir.
+ * Se llama desde el botón "Eliminar" de cada fila de la tabla "Mis vehículos". Si el usuario
+ * acepta, envía a vehiculo_sw.php la acción "eliminar" y pone el mensaje del servidor en
+ * verde o en rojo. Si va bien, vuelve a cargar las tablas de vehículos y de citas (las citas
+ * del vehículo se borran con él) y, si se estaba editando ese vehículo, deja el formulario
+ * en modo añadir.
  *
  * @param {number} id Id del vehículo que se va a eliminar
  */
@@ -247,20 +250,13 @@ function eliminarVehiculo(id) {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Muestra el mensaje del servidor
-        const mensaje = document.getElementById("mensaje-vehiculo");
-        mensaje.textContent = response.msg;
-
         if (response.success) {
             // Si ha ido bien pone el mensaje en verde
-            mensaje.className = "exito";
+            ponerMensaje("mensaje-vehiculo", response.msg, "exito");
 
-            /* Si se estaba editando el vehículo eliminado, vacía el formulario
-               y lo deja otra vez en modo añadir */
+            // Si se estaba editando el vehículo eliminado, deja el formulario en modo añadir
             if (vehiculoEditando === id) {
-                document.getElementById("form-vehiculo").reset();
-                vehiculoEditando = null;
-                document.getElementById("anadir-vehiculo").value = "Añadir vehículo";
+                vaciarFormularioVehiculo();
             }
 
             // Vuelve a cargar la tabla para que desaparezca el vehículo eliminado
@@ -270,15 +266,12 @@ function eliminarVehiculo(id) {
             cargarCitas();
         } else {
             // Si no se ha podido eliminar pone el mensaje en rojo
-            mensaje.className = "error";
+            ponerMensaje("mensaje-vehiculo", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-vehiculo");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-vehiculo", error);
     });
 }
 
@@ -295,19 +288,13 @@ function rellenarVehiculosCita() {
     select.textContent = "";
 
     // Añade una primera opción vacía para que el cliente tenga que elegir un vehículo
-    const primera = document.createElement("option");
-    primera.value = "";
-    primera.textContent = "--seleccionar--";
-    select.appendChild(primera);
+    anadirOpcion(select, "", "--seleccionar--");
 
-    /* Crea una opción por cada vehículo cargado en la tabla. Su value es el id del
-       vehículo, que es lo que se enviará al pedir la cita, y su texto es la matrícula,
-       la marca y el modelo */
+    /* Crea una opción por cada vehículo cargado en la tabla. Su valor es el id del
+       vehículo, que es lo que se enviará al pedir la cita */
     for (let i = 0; i < vehiculos.length; i++) {
-        const opt = document.createElement("option");
-        opt.value = vehiculos[i].id;
-        opt.textContent = vehiculos[i].matricula + " - " + vehiculos[i].marca + " " + vehiculos[i].modelo;
-        select.appendChild(opt);
+        anadirOpcion(select, vehiculos[i].id,
+                     vehiculos[i].matricula + " - " + vehiculos[i].marca + " " + vehiculos[i].modelo);
     }
 }
 
@@ -316,7 +303,7 @@ function rellenarVehiculosCita() {
  *
  * Se llama al abrir cliente.html con onLoad="cargarVehiculos(); cargarCitas(); cargarFacturas()"
  * en el body y otra vez después de pedir una cita. Pide a cita_sw.php la acción "listar" y crea una
- * fila por cita con la fecha, la matrícula, el motivo y el estado. Si falla, muestra el
+ * fila por cita con la fecha, la matrícula, el motivo y el estado. Si falla, pone el
  * mensaje en rojo.
  */
 function cargarCitas() {
@@ -336,38 +323,26 @@ function cargarCitas() {
     .then((res) => res.json())
     .then((response) => {
         if (!response.success) {
-            // Si el servidor no devuelve las citas muestra su mensaje en rojo
-            const mensaje = document.getElementById("mensaje-cita");
-            mensaje.textContent = response.msg;
-            mensaje.className = "error";
+            // Si el servidor no devuelve las citas pone su mensaje en rojo
+            ponerMensaje("mensaje-cita", response.msg, "error");
             return;
         }
 
         // Vacía la tabla antes de rellenarla para que no se repitan las filas
-        const lista = document.getElementById("lista-citas");
-        lista.textContent = "";
+        const tabla = document.getElementById("lista-citas");
+        tabla.textContent = "";
 
         // Crea una fila por cada cita con la fecha, la matrícula, el motivo y el estado
         for (let i = 0; i < response.data.length; i++) {
             const cita = response.data[i];
             const fila = document.createElement("tr");
-
-            const datos = [cita.fecha_cita, cita.matricula, cita.motivo, cita.estado];
-            for (let j = 0; j < datos.length; j++) {
-                const celda = document.createElement("td");
-                celda.textContent = datos[j];
-                fila.appendChild(celda);
-            }
-
-            lista.appendChild(fila);
+            anadirCeldas(fila, [cita.fecha_cita, cita.matricula, cita.motivo, cita.estado]);
+            tabla.appendChild(fila);
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-cita");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-cita", error);
     });
 }
 
@@ -375,7 +350,7 @@ function cargarCitas() {
  * Pide una cita con el vehículo, la fecha y el motivo del formulario.
  *
  * Se llama desde el botón "Pedir cita" con onClick="pedirCita()". Envía a cita_sw.php la
- * acción "insertar" y muestra el mensaje del servidor en verde o en rojo. Si va bien,
+ * acción "insertar" y pone el mensaje del servidor en verde o en rojo. Si va bien,
  * vacía el formulario y vuelve a cargar la tabla de citas.
  */
 function pedirCita() {
@@ -401,26 +376,19 @@ function pedirCita() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Muestra el mensaje del servidor
-        const mensaje = document.getElementById("mensaje-cita");
-        mensaje.textContent = response.msg;
-
         if (response.success) {
             // Si ha ido bien pone el mensaje en verde, vacía el formulario y recarga las citas
-            mensaje.className = "exito";
+            ponerMensaje("mensaje-cita", response.msg, "exito");
             document.getElementById("form-cita").reset();
             cargarCitas();
         } else {
             // Si no se ha podido pedir la cita pone el mensaje en rojo
-            mensaje.className = "error";
+            ponerMensaje("mensaje-cita", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-cita");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-cita", error);
     });
 }
 
@@ -449,37 +417,25 @@ function cargarFacturas() {
     .then((response) => {
         if (!response.success) {
             // Si el servidor no devuelve las facturas pone su mensaje en rojo
-            const mensaje = document.getElementById("mensaje-factura");
-            mensaje.textContent = response.msg;
-            mensaje.className = "error";
+            ponerMensaje("mensaje-factura", response.msg, "error");
             return;
         }
 
         // Vacía la tabla antes de rellenarla para que no se repitan las filas
-        const lista = document.getElementById("lista-facturas");
-        lista.textContent = "";
+        const tabla = document.getElementById("lista-facturas");
+        tabla.textContent = "";
 
         // Crea una fila por cada factura con el número, la fecha, el subtotal, el IVA, el total y el estado
         for (let i = 0; i < response.data.length; i++) {
             const factura = response.data[i];
             const fila = document.createElement("tr");
-
-            const datos = [factura.numero, factura.fecha, factura.subtotal, factura.iva_importe,
-                           factura.total, factura.estado];
-            for (let j = 0; j < datos.length; j++) {
-                const celda = document.createElement("td");
-                celda.textContent = datos[j];
-                fila.appendChild(celda);
-            }
-
-            lista.appendChild(fila);
+            anadirCeldas(fila, [factura.numero, factura.fecha, factura.subtotal, factura.iva_importe,
+                                factura.total, factura.estado]);
+            tabla.appendChild(fila);
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-factura");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-factura", error);
     });
 }
