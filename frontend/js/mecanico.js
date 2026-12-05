@@ -4,6 +4,8 @@
  * Gestiona la hoja de trabajo del mecánico: el listado de las citas que tiene asignadas,
  * el cambio de su estado, la imputación de horas de trabajo y el repuesto usado.
  *
+ * Usa las funciones comunes de comun.js (ponerMensaje, ponerErrorConexion y anadirCeldas).
+ *
  * @author Hilario Sánchez Pérez
  */
 
@@ -42,9 +44,7 @@ function cargarCitas() {
     .then((response) => {
         if (!response.success) {
             // Si el servidor no devuelve las citas pone su mensaje en rojo
-            const mensaje = document.getElementById("mensaje-cita");
-            mensaje.textContent = response.msg;
-            mensaje.className = "error";
+            ponerMensaje("mensaje-cita", response.msg, "error");
             return;
         }
 
@@ -52,25 +52,20 @@ function cargarCitas() {
         citas = response.data;
 
         // Vacía la tabla antes de rellenarla para que no se repitan las filas
-        const lista = document.getElementById("lista-citas");
-        lista.textContent = "";
+        const tabla = document.getElementById("lista-citas");
+        tabla.textContent = "";
 
         // Crea una fila por cada cita con sus datos en el mismo orden que la cabecera
         for (let i = 0; i < response.data.length; i++) {
             const cita = response.data[i];
             const fila = document.createElement("tr");
 
-            const datos = [cita.fecha_cita, cita.matricula, cita.marca, cita.modelo, cita.motivo, cita.estado];
-            for (let j = 0; j < datos.length; j++) {
-                const celda = document.createElement("td");
-                celda.textContent = datos[j];
-                fila.appendChild(celda);
-            }
+            anadirCeldas(fila, [cita.fecha_cita, cita.matricula, cita.marca, cita.modelo, cita.motivo, cita.estado]);
 
             /* Crea la última celda con el botón "Elegir". Tiene un addEventListener que,
                al hacer clic, llama a elegirCita() con el id de esta cita, por ejemplo
                elegirCita(1), para que sepa en qué cita va a trabajar el mecánico */
-            const acciones = document.createElement("td");
+            const celdaBotones = document.createElement("td");
 
             const elegir = document.createElement("input");
             elegir.type = "button";
@@ -78,18 +73,15 @@ function cargarCitas() {
             elegir.addEventListener("click", function () {
                 elegirCita(cita.id);
             });
-            acciones.appendChild(elegir);
+            celdaBotones.appendChild(elegir);
 
-            fila.appendChild(acciones);
-            lista.appendChild(fila);
+            fila.appendChild(celdaBotones);
+            tabla.appendChild(fila);
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        const mensaje = document.getElementById("mensaje-cita");
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-cita", error);
     });
 }
 
@@ -121,9 +113,7 @@ function elegirCita(id) {
 
     // Guarda el id para que las demás funciones sepan en qué cita se trabaja y lo indica
     citaElegida = id;
-    const mensaje = document.getElementById("mensaje-cita");
-    mensaje.textContent = "Trabajando en la cita del " + cita.fecha_cita + " (" + cita.matricula + ")";
-    mensaje.className = "";
+    ponerMensaje("mensaje-cita", "Trabajando en la cita del " + cita.fecha_cita + " (" + cita.matricula + ")", "");
 }
 
 /**
@@ -135,12 +125,9 @@ function elegirCita(id) {
  * Si va bien, vuelve a cargar la tabla.
  */
 function guardarEstado() {
-    const mensaje = document.getElementById("mensaje-cita");
-
     // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
     if (citaElegida === null) {
-        mensaje.textContent = "Pulsa \"Elegir\" en una cita de la tabla";
-        mensaje.className = "error";
+        ponerMensaje("mensaje-cita", "Pulsa \"Elegir\" en una cita de la tabla", "error");
         return;
     }
 
@@ -165,24 +152,21 @@ function guardarEstado() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Pone el mensaje del servidor en verde si ha ido bien o en rojo si no
-        mensaje.textContent = response.msg;
-
         if (response.success) {
-            mensaje.className = "exito";
+            // Si ha ido bien pone el mensaje en verde
+            ponerMensaje("mensaje-cita", response.msg, "exito");
 
             /* Vuelve a cargar la tabla para que se vea el estado nuevo. La cita sigue
                elegida para poder imputarle horas y repuestos */
             cargarCitas();
         } else {
-            mensaje.className = "error";
+            // Si no, pone el mensaje en rojo
+            ponerMensaje("mensaje-cita", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-cita", error);
     });
 }
 
@@ -195,12 +179,9 @@ function guardarEstado() {
  * Si va bien, vacía el formulario.
  */
 function imputarHoras() {
-    const mensaje = document.getElementById("mensaje-horas");
-
     // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
     if (citaElegida === null) {
-        mensaje.textContent = "Pulsa \"Elegir\" en una cita de la tabla";
-        mensaje.className = "error";
+        ponerMensaje("mensaje-horas", "Pulsa \"Elegir\" en una cita de la tabla", "error");
         return;
     }
 
@@ -226,23 +207,20 @@ function imputarHoras() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Pone el mensaje del servidor en verde si ha ido bien o en rojo si no
-        mensaje.textContent = response.msg;
-
         if (response.success) {
-            mensaje.className = "exito";
+            // Si ha ido bien pone el mensaje en verde
+            ponerMensaje("mensaje-horas", response.msg, "exito");
 
             // Vacía el formulario para poder imputar otro trabajo
             document.getElementById("form-horas").reset();
         } else {
-            mensaje.className = "error";
+            // Si no, pone el mensaje en rojo
+            ponerMensaje("mensaje-horas", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-horas", error);
     });
 }
 
@@ -255,12 +233,9 @@ function imputarHoras() {
  * Si va bien, vacía el formulario.
  */
 function anadirRepuesto() {
-    const mensaje = document.getElementById("mensaje-repuesto");
-
     // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
     if (citaElegida === null) {
-        mensaje.textContent = "Pulsa \"Elegir\" en una cita de la tabla";
-        mensaje.className = "error";
+        ponerMensaje("mensaje-repuesto", "Pulsa \"Elegir\" en una cita de la tabla", "error");
         return;
     }
 
@@ -285,22 +260,19 @@ function anadirRepuesto() {
     // Convierte el texto que devuelve el servidor en un objeto de JavaScript
     .then((res) => res.json())
     .then((response) => {
-        // Pone el mensaje del servidor en verde si ha ido bien o en rojo si no
-        mensaje.textContent = response.msg;
-
         if (response.success) {
-            mensaje.className = "exito";
+            // Si ha ido bien pone el mensaje en verde
+            ponerMensaje("mensaje-repuesto", response.msg, "exito");
 
             // Deja el desplegable otra vez en "--seleccionar--"
             document.getElementById("form-repuesto").reset();
         } else {
-            mensaje.className = "error";
+            // Si no, pone el mensaje en rojo
+            ponerMensaje("mensaje-repuesto", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        console.error("Error:", error);
-        mensaje.textContent = "No se ha podido conectar con el servidor";
-        mensaje.className = "error";
+        ponerErrorConexion("mensaje-repuesto", error);
     });
 }
