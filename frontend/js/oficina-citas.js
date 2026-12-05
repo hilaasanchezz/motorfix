@@ -163,16 +163,21 @@ function ponerTablaCitas(citasPagina) {
 
         anadirCeldas(fila, [cita.fecha_cita, matricula, nombreCliente, cita.motivo, cita.estado, mecanico]);
 
-        /* Crea la última celda con el botón "Gestionar". Llama a gestionarCita() con el id
-           de esta cita, por ejemplo gestionarCita(1), para que sepa qué cita tiene que gestionar */
+        // Crea la última celda, donde van los botones de la cita
         const celdaBotones = document.createElement("td");
-        const gestionar = document.createElement("input");
-        gestionar.type = "button";
-        gestionar.value = "Gestionar";
-        gestionar.addEventListener("click", function () {
-            gestionarCita(cita.id);
-        });
-        celdaBotones.appendChild(gestionar);
+
+        /* Las citas en reparación o finalizadas las lleva el mecánico, así que no tienen el botón
+           "Gestionar". Las demás sí: llama a gestionarCita() con el id de esta cita, por ejemplo
+           gestionarCita(1), para que sepa qué cita tiene que gestionar */
+        if (cita.estado !== "en_reparacion" && cita.estado !== "finalizada") {
+            const gestionar = document.createElement("input");
+            gestionar.type = "button";
+            gestionar.value = "Gestionar";
+            gestionar.addEventListener("click", function () {
+                gestionarCita(cita.id);
+            });
+            celdaBotones.appendChild(gestionar);
+        }
 
         // Las citas finalizadas tienen además el botón "Facturar", que crea su factura
         if (cita.estado === "finalizada") {
@@ -220,10 +225,10 @@ function paginaSiguienteCitas() {
 /**
  * Prepara el formulario "Gestionar cita" con la cita elegida.
  *
- * Se llama desde el botón "Gestionar" de cada fila de la tabla "Citas". Si la cita está
- * en reparación o finalizada, avisa de que no se puede cambiar. Si no, pone su estado y su
- * mecánico en los desplegables, guarda su id en citaGestionando e indica qué cita se está
- * gestionando.
+ * Se llama desde el botón "Gestionar" de las filas de la tabla "Citas" (solo lo tienen las
+ * citas que no están en reparación ni finalizadas). Pone su estado y su mecánico en los
+ * desplegables, guarda su id en citaGestionando, pone su fecha en el título y muestra el
+ * formulario.
  * No envía nada al servidor.
  *
  * @param {number} id Id de la cita que se va a gestionar
@@ -237,42 +242,36 @@ function gestionarCita(id) {
         }
     }
 
-    if (cita.estado === "en_reparacion" || cita.estado === "finalizada") {
-        // Las citas en reparación o finalizadas las lleva el mecánico, así que no se pueden gestionar
-        citaGestionando = null;
-        ponerMensaje("mensaje-cita", "No se puede cambiar una cita en reparación o finalizada", "error");
+    // Pone el estado actual de la cita en el desplegable para poder cambiarlo
+    document.getElementById("estado-cita").value = cita.estado;
+
+    // Pone también su mecánico, o "Sin asignar" (valor vacío) si todavía no tiene
+    if (cita.mecanico_id === null) {
+        document.getElementById("mecanico-cita").value = "";
     } else {
-        // Pone el estado actual de la cita en el desplegable para poder cambiarlo
-        document.getElementById("estado-cita").value = cita.estado;
-
-        // Pone también su mecánico, o "Sin asignar" (valor vacío) si todavía no tiene
-        if (cita.mecanico_id === null) {
-            document.getElementById("mecanico-cita").value = "";
-        } else {
-            document.getElementById("mecanico-cita").value = cita.mecanico_id;
-        }
-
-        // Guarda el id para que guardarCita() sepa qué cita tiene que cambiar y lo indica
-        citaGestionando = id;
-        ponerMensaje("mensaje-cita", "Gestionando la cita del " + cita.fecha_cita, "");
+        document.getElementById("mecanico-cita").value = cita.mecanico_id;
     }
+
+    // Guarda el id para que guardarCita() sepa qué cita tiene que cambiar
+    citaGestionando = id;
+
+    // Pone en el título qué cita se está gestionando y borra el mensaje anterior
+    document.getElementById("titulo-gestion").textContent = "Gestionar la cita del " + cita.fecha_cita;
+    ponerMensaje("mensaje-cita", "", "");
+
+    // Quita la clase "oculto" para que se vea el formulario
+    document.getElementById("gestion-cita").className = "";
 }
 
 /**
  * Guarda el estado y el mecánico elegidos para la cita que se está gestionando.
  *
- * Se llama desde el botón "Guardar" del formulario con onClick="guardarCita()". Si no se
- * ha elegido ninguna cita, avisa. Si no, envía a cita_sw.php la acción "actualizar" con el
- * id de la cita, el estado y el mecánico, y pone el mensaje del servidor en verde o en rojo.
- * Si va bien, vacía el formulario y vuelve a cargar la tabla.
+ * Se llama desde el botón "Guardar" del formulario con onClick="guardarCita()". Envía a
+ * cita_sw.php la acción "actualizar" con el id de la cita, el estado y el mecánico, y pone
+ * el mensaje del servidor en verde o en rojo. Si va bien, vacía y oculta el formulario y
+ * vuelve a cargar la tabla.
  */
 function guardarCita() {
-    // Si no se ha pulsado "Gestionar" en ninguna cita, avisa y no envía nada
-    if (citaGestionando === null) {
-        ponerMensaje("mensaje-cita", "Pulsa \"Gestionar\" en una cita de la tabla", "error");
-        return;
-    }
-
     // Prepara la petición con el id de la cita, el estado y el mecánico elegidos
     let request = {
         action: "actualizar",
@@ -299,9 +298,10 @@ function guardarCita() {
             // Si ha ido bien pone el mensaje en verde
             ponerMensaje("mensaje-cita", response.msg, "exito");
 
-            /* Vacía el formulario, olvida la cita que se estaba gestionando y vuelve
+            /* Vacía y oculta el formulario, olvida la cita que se estaba gestionando y vuelve
                a cargar la tabla para que se vea el estado nuevo */
             document.getElementById("form-cita").reset();
+            document.getElementById("gestion-cita").className = "oculto";
             citaGestionando = null;
             cargarCitas();
         } else {
