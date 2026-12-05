@@ -1,5 +1,5 @@
 /**
- * Funciones comunes de los paneles (oficina.html, y más adelante cliente.html y mecanico.html).
+ * Funciones comunes de los paneles (cliente.html, oficina.html y mecanico.html).
  *
  * Contiene el código que se repetía en todas las funciones de los paneles: poner un mensaje
  * en verde o en rojo y crear las celdas de las tablas y las opciones de los desplegables.
