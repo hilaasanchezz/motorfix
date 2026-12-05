@@ -90,7 +90,8 @@ function cargarCitas() {
  *
  * Se llama desde el botón "Elegir" de cada fila de la tabla "Mis citas". Guarda su id en
  * citaElegida, pone en el desplegable el siguiente estado de la cita (en reparación si está
- * confirmada y finalizada si está en reparación) e indica qué cita se ha elegido.
+ * confirmada y finalizada si está en reparación), pone en el título la fecha y la matrícula
+ * de la cita y muestra la sección "Trabajo en la cita".
  * No envía nada al servidor.
  *
  * @param {number} id Id de la cita elegida
@@ -111,26 +112,30 @@ function elegirCita(id) {
         document.getElementById("estado-cita").value = "finalizada";
     }
 
-    // Guarda el id para que las demás funciones sepan en qué cita se trabaja y lo indica
+    // Guarda el id para que las demás funciones sepan en qué cita se trabaja
     citaElegida = id;
-    ponerMensaje("mensaje-cita", "Trabajando en la cita del " + cita.fecha_cita + " (" + cita.matricula + ")", "");
+
+    // Pone en el título qué cita se ha elegido
+    document.getElementById("titulo-trabajo").textContent = "Trabajo en la cita del " + cita.fecha_cita + " (" + cita.matricula + ")";
+
+    // Borra los mensajes que quedaran de la cita elegida antes
+    ponerMensaje("mensaje-estado", "", "");
+    ponerMensaje("mensaje-horas", "", "");
+    ponerMensaje("mensaje-repuesto", "", "");
+
+    // Quita la clase "oculto" para que se vea la sección con los formularios
+    document.getElementById("trabajo").className = "";
 }
 
 /**
  * Guarda el estado elegido para la cita en la que trabaja el mecánico.
  *
  * Se llama desde el botón "Guardar" del formulario "Cambiar estado" con onClick="guardarEstado()".
- * Si no se ha elegido ninguna cita, avisa. Si no, envía a cita_sw.php la acción "actualizar"
- * con el id de la cita y el estado, y pone el mensaje del servidor en verde o en rojo.
+ * Envía a cita_sw.php la acción "actualizar" con el id de la cita y el estado, y pone el
+ * mensaje del servidor en verde o en rojo.
  * Si va bien, vuelve a cargar la tabla.
  */
 function guardarEstado() {
-    // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
-    if (citaElegida === null) {
-        ponerMensaje("mensaje-cita", "Pulsa \"Elegir\" en una cita de la tabla", "error");
-        return;
-    }
-
     // Prepara la petición con el id de la cita y el estado elegido
     let request = {
         action: "actualizar",
@@ -154,37 +159,31 @@ function guardarEstado() {
     .then((response) => {
         if (response.success) {
             // Si ha ido bien pone el mensaje en verde
-            ponerMensaje("mensaje-cita", response.msg, "exito");
+            ponerMensaje("mensaje-estado", response.msg, "exito");
 
             /* Vuelve a cargar la tabla para que se vea el estado nuevo. La cita sigue
                elegida para poder imputarle horas y repuestos */
             cargarCitas();
         } else {
             // Si no, pone el mensaje en rojo
-            ponerMensaje("mensaje-cita", response.msg, "error");
+            ponerMensaje("mensaje-estado", response.msg, "error");
         }
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
-        ponerErrorConexion("mensaje-cita", error);
+        ponerErrorConexion("mensaje-estado", error);
     });
 }
 
 /**
  * Imputa las horas de trabajo a la cita en la que trabaja el mecánico.
  *
- * Se llama desde el botón "Imputar horas" con onClick="imputarHoras()". Si no se ha elegido
- * ninguna cita, avisa. Si no, envía a cita_sw.php la acción "imputar_horas" con el id de la
- * cita, la descripción y las horas, y pone el mensaje del servidor en verde o en rojo.
+ * Se llama desde el botón "Imputar horas" con onClick="imputarHoras()". Envía a cita_sw.php
+ * la acción "imputar_horas" con el id de la cita, la descripción y las horas, y pone el
+ * mensaje del servidor en verde o en rojo.
  * Si va bien, vacía el formulario.
  */
 function imputarHoras() {
-    // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
-    if (citaElegida === null) {
-        ponerMensaje("mensaje-horas", "Pulsa \"Elegir\" en una cita de la tabla", "error");
-        return;
-    }
-
     // Prepara la petición con el id de la cita, la descripción y las horas del formulario
     let request = {
         action: "imputar_horas",
@@ -227,18 +226,12 @@ function imputarHoras() {
 /**
  * Añade el repuesto elegido a la cita en la que trabaja el mecánico.
  *
- * Se llama desde el botón "Añadir repuesto" con onClick="anadirRepuesto()". Si no se ha elegido
- * ninguna cita, avisa. Si no, envía a cita_sw.php la acción "anadir_repuesto" con el id de la
- * cita y el del repuesto, y pone el mensaje del servidor en verde o en rojo.
+ * Se llama desde el botón "Añadir repuesto" con onClick="anadirRepuesto()". Envía a cita_sw.php
+ * la acción "anadir_repuesto" con el id de la cita y el del repuesto, y pone el mensaje del
+ * servidor en verde o en rojo.
  * Si va bien, vacía el formulario.
  */
 function anadirRepuesto() {
-    // Si no se ha pulsado "Elegir" en ninguna cita, avisa y no envía nada
-    if (citaElegida === null) {
-        ponerMensaje("mensaje-repuesto", "Pulsa \"Elegir\" en una cita de la tabla", "error");
-        return;
-    }
-
     // Prepara la petición con el id de la cita y el del repuesto elegido en el desplegable
     let request = {
         action: "anadir_repuesto",
