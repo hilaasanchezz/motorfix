@@ -16,17 +16,8 @@
         <input type="button" value="Cerrar sesión" id="cerrar-sesion" onClick="cerrarSesion()">
     </header>
 
-    <!-- Menú con las secciones del panel de mecánico -->
-    <nav>
-        <ul>
-            <li><a href="#citas">Mis citas</a></li>
-            <li><a href="#horas">Horas</a></li>
-            <li><a href="#repuestos">Repuestos</a></li>
-        </ul>
-    </nav>
-
     <main>
-        <!-- Sección de citas: las citas asignadas al mecánico y formulario para cambiar su estado -->
+        <!-- Sección de citas: las citas asignadas al mecánico, cada una con su botón para elegirla -->
         <section id="citas">
             <h2>Mis citas</h2>
 
@@ -47,6 +38,16 @@
                 </tbody>
             </table>
 
+            <!-- Aquí se mostrarán los mensajes de error al cargar las citas -->
+            <p id="mensaje-cita"></p>
+        </section>
+
+        <!-- Sección del trabajo en la cita elegida: cambiar su estado, imputar horas y añadir el repuesto.
+             Está oculta hasta que se pulsa "Elegir" en una cita de la tabla -->
+        <section id="trabajo" class="oculto">
+            <!-- Aquí se pondrán la fecha y la matrícula de la cita elegida -->
+            <h2 id="titulo-trabajo">Trabajo en la cita</h2>
+
             <h3>Cambiar estado</h3>
             <form id="form-estado">
                 <div>
@@ -58,16 +59,12 @@
                 </div>
 
                 <!-- Aquí se mostrarán los mensajes de error o de éxito -->
-                <p id="mensaje-cita"></p>
+                <p id="mensaje-estado"></p>
 
                 <input type="button" value="Guardar" id="guardar-estado" onClick="guardarEstado()">
             </form>
-        </section>
 
-        <!-- Sección de horas: formulario para imputar las horas de trabajo a la cita elegida -->
-        <section id="horas">
-            <h2>Imputar horas</h2>
-
+            <h3>Imputar horas</h3>
             <form id="form-horas">
                 <div>
                     <label for="descripcion">Descripción: </label>
@@ -83,12 +80,8 @@
 
                 <input type="button" value="Imputar horas" id="imputar-horas" onClick="imputarHoras()">
             </form>
-        </section>
 
-        <!-- Sección de repuestos: formulario para añadir los repuestos usados a la cita elegida -->
-        <section id="repuestos">
-            <h2>Añadir repuesto</h2>
-
+            <h3>Añadir repuesto</h3>
             <form id="form-repuesto">
                 <div>
                     <label for="repuesto">Repuesto: </label>

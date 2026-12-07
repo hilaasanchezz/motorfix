@@ -185,28 +185,33 @@
                 <input type="button" value="Siguiente" id="siguiente-citas" onClick="paginaSiguienteCitas()">
             </div>
 
-            <h3>Gestionar cita</h3>
-            <form id="form-cita">
-                <div>
-                    <label for="estado-cita">Estado: </label>
-                    <select name="estado" id="estado-cita">
-                        <option value="pendiente">Pendiente</option>
-                        <option value="confirmada">Confirmada</option>
-                        <option value="cancelada">Cancelada</option>
-                    </select>
-                </div>
-                <div>
-                    <label for="mecanico-cita">Mecánico: </label>
-                    <!-- Aquí se mostrarán los mecánicos para elegir a cuál se asigna la cita -->
-                    <select name="mecanico_id" id="mecanico-cita">
-                    </select>
-                </div>
+            <!-- Aquí se mostrarán los mensajes de error o de éxito de las citas -->
+            <p id="mensaje-cita"></p>
 
-                <!-- Aquí se mostrarán los mensajes de error o de éxito -->
-                <p id="mensaje-cita"></p>
+            <!-- Formulario para cambiar el estado y el mecánico de una cita.
+                 Está oculto hasta que se pulsa "Gestionar" en una cita de la tabla -->
+            <div id="gestion-cita" class="oculto">
+                <!-- Aquí se pondrá la fecha de la cita que se está gestionando -->
+                <h3 id="titulo-gestion">Gestionar cita</h3>
+                <form id="form-cita">
+                    <div>
+                        <label for="estado-cita">Estado: </label>
+                        <select name="estado" id="estado-cita">
+                            <option value="pendiente">Pendiente</option>
+                            <option value="confirmada">Confirmada</option>
+                            <option value="cancelada">Cancelada</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="mecanico-cita">Mecánico: </label>
+                        <!-- Aquí se mostrarán los mecánicos para elegir a cuál se asigna la cita -->
+                        <select name="mecanico_id" id="mecanico-cita">
+                        </select>
+                    </div>
 
-                <input type="button" value="Guardar" id="guardar-cita" onClick="guardarCita()">
-            </form>
+                    <input type="button" value="Guardar" id="guardar-cita" onClick="guardarCita()">
+                </form>
+            </div>
         </section>
 
         <!-- Sección de facturas: listado de todas las facturas con su desglose -->

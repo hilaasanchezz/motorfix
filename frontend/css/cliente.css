@@ -221,9 +221,9 @@ td input[type="button"] {
 }
 
 /* Mensajes de error o de éxito: solo se ven cuando tienen texto.
-   El de facturas va fuera de un formulario, por eso se añade con su id */
+   Los que van debajo de una tabla están fuera de un formulario, por eso se añaden con section > p */
 form p,
-#mensaje-factura {
+section > p {
     grid-column: 1 / -1;
     margin: 0;
     padding: 10px;
@@ -232,20 +232,30 @@ form p,
 }
 
 form p:empty,
-#mensaje-factura:empty {
+section > p:empty {
     display: none;
 }
 
 form p.error,
-#mensaje-factura.error {
+section > p.error {
     background-color: #fdecea;
     color: #c62828;
 }
 
 form p.exito,
-#mensaje-factura.exito {
+section > p.exito {
     background-color: #e8f5e9;
     color: #2e7d32;
+}
+
+/* Los mensajes de debajo de las tablas, separados de la tabla */
+section > p {
+    margin-top: 15px;
+}
+
+/* Partes de la página que no se ven hasta que se elige algo, por ejemplo la cita en la que se trabaja */
+.oculto {
+    display: none;
 }
 
 /* Móviles: menos márgenes, campos en una sola columna y tablas que se desplazan de lado */
