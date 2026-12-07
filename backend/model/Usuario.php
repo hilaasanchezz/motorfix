@@ -22,7 +22,7 @@ require_once __DIR__ . '/conectionBD.php';
  */
 class Usuario {
     /** @var string[] Roles permitidos (ENUM de la columna rol) */
-    public const ROLES = ['admin', 'oficina', 'mecanico', 'cliente'];
+    public const ROLES = ['oficina', 'mecanico', 'cliente'];
 
     /** @var int Horas que dura el token (auth_key) desde que el usuario inicia sesión */
     public const HORAS_AUTH_KEY = 10;

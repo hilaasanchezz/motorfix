@@ -17,8 +17,7 @@ const urlAuth = "../../backend/sw/auth_sw.php";
  *
  * Se llama desde el botón "Entrar" de login.html con onClick="login()".
  * Si va bien, guarda el auth_key en localStorage y redirige: el cliente va a
- * cliente.html, oficina va a oficina.html, el mecánico va a mecanico.html y el
- * administrador ve un aviso.
+ * cliente.html, oficina va a oficina.html y el mecánico va a mecanico.html.
  * Si falla, muestra el mensaje del servidor en rojo.
  */
 function login() {
@@ -54,8 +53,7 @@ function login() {
            para enviarlo al servidor en cada petición */
         localStorage.setItem("auth_key", response.data.auth_key);
 
-        /* Lleva a cada usuario a su panel según su rol. De momento existen los paneles
-           de cliente, de oficina y de mecánico; el de admin llegará más adelante */
+        // Lleva a cada usuario a su panel según su rol
         if (response.data.rol === "cliente") {
             window.location.href = "cliente.html";
         } else if (response.data.rol === "oficina") {
