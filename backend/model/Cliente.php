@@ -171,6 +171,19 @@ class Cliente {
         }
     }
 
+    /**
+     * Devuelve solo los clientes de una página que tienen el texto buscado, ordenados
+     * por apellidos y nombre.
+     *
+     * Usa LIKE con % delante y detrás para buscar el texto en cualquier parte del DNI,
+     * del nombre o de los apellidos (con el texto vacío devuelve todos). Usa LIMIT para
+     * devolver como máximo $limite clientes y OFFSET para saltarse los $offset primeros.
+     *
+     * @param string $texto  Texto escrito en el buscador ("" para todos los clientes)
+     * @param int    $limite Número máximo de clientes que se devuelven (los de cada página)
+     * @param int    $offset Número de clientes que se saltan desde el principio
+     * @return array Lista de clientes de esa página, vacía si no hay ninguno o falla la consulta
+     */
     public static function listarPagina(string $texto, int $limite, int $offset): array {
         try {
             /* LIKE con % delante y detrás busca los clientes que tienen el texto en cualquier
@@ -195,6 +208,15 @@ class Cliente {
         }
     }
 
+    /**
+     * Cuenta los clientes que tienen el texto buscado en el DNI, el nombre o los apellidos.
+     *
+     * Se usa con listarPagina() para saber cuántas páginas hay y si el botón "Siguiente"
+     * tiene que pasar de página.
+     *
+     * @param string $texto Texto escrito en el buscador ("" para contar todos los clientes)
+     * @return int Número de clientes encontrados, 0 si no hay ninguno o falla la consulta
+     */
     public static function contar(string $texto): int {
         try {
             // Cuenta los clientes que encuentra la búsqueda, para saber cuántas páginas hay

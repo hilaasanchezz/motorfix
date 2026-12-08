@@ -9,6 +9,10 @@
  *
  * Acciones:
  * - listar: devuelve en data todos los clientes, ordenados por apellidos y nombre.
+ * - listar_pagina: devuelve los 5 clientes de una página que tienen el texto buscado en el
+ *   DNI, el nombre o los apellidos (con el texto vacío, todos).
+ *   data: pagina, texto
+ *   Devuelve en data "clientes" (los de la página) y "total" (los encontrados en total).
  * - insertar: añade un cliente sin cuenta de usuario.
  *   data: dni, nombre, apellidos, telefono, email, direccion
  *   Devuelve en data el id del cliente nuevo.
@@ -21,6 +25,7 @@
  * Ejemplos de petición:
  * <code>
  * {"action": "listar", "auth_key": "..."}
+ * {"action": "listar_pagina", "auth_key": "...", "data": {"pagina": 1, "texto": "García"}}
  * {"action": "insertar", "auth_key": "...", "data": {"dni": "12345678Z", "nombre": "Ana",
  *  "apellidos": "López García", "telefono": "600123123", "email": "", "direccion": ""}}
  * </code>
