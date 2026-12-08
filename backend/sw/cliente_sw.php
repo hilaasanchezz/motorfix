@@ -54,6 +54,28 @@ if ($usuarioAuth["rol"] !== "oficina") {
             $msg = "Clientes obtenidos correctamente";
             break;
 
+        case "listar_pagina":
+            // Cada página tiene 5 clientes, así que se salta los clientes de las páginas anteriores
+            $pagina = (int) $request["data"]["pagina"];
+            $offset = ($pagina - 1) * 5;
+
+            // Texto que se ha escrito en el buscador; si está vacío salen todos los clientes
+            $texto = $request["data"]["texto"];
+
+            if ($pagina < 1) {
+                $success = false;
+                $msg = "La página no es válida";
+            } else {
+                /* Devuelve los clientes de la página y el total que ha encontrado la búsqueda,
+                   para que el botón "Siguiente" sepa si quedan más páginas */
+                $data = [
+                    "clientes" => Cliente::listarPagina($texto, 5, $offset),
+                    "total"    => Cliente::contar($texto)
+                ];
+                $msg = "Clientes obtenidos correctamente";
+            }
+            break;
+
         case "insertar":
             $datos = $request["data"];
 

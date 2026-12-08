@@ -171,6 +171,48 @@ class Cliente {
         }
     }
 
+    public static function listarPagina(string $texto, int $limite, int $offset): array {
+        try {
+            /* LIKE con % delante y detrás busca los clientes que tienen el texto en cualquier
+               parte del DNI, del nombre o de los apellidos. LIMIT dice cuántos clientes se devuelven
+               como máximo y OFFSET cuántos se saltan desde el principio */
+            $sql = "SELECT id, usuario_id, dni, nombre, apellidos, telefono, email, direccion, fecha_alta
+                    FROM clientes
+                    WHERE dni LIKE :dni OR nombre LIKE :nombre OR apellidos LIKE :apellidos
+                    ORDER BY apellidos, nombre LIMIT :limite OFFSET :offset";
+
+            $stmt = Conection::getInstance()->getPDO()->prepare($sql);
+            $stmt->execute([
+                ':dni'       => "%" . $texto . "%",
+                ':nombre'    => "%" . $texto . "%",
+                ':apellidos' => "%" . $texto . "%",
+                ':limite'    => $limite,
+                ':offset'    => $offset,
+            ]);
+            return $stmt->fetchAll();
+        } catch (PDOException $e) {
+            return [];
+        }
+    }
+
+    public static function contar(string $texto): int {
+        try {
+            // Cuenta los clientes que encuentra la búsqueda, para saber cuántas páginas hay
+            $sql = "SELECT COUNT(*) FROM clientes
+                    WHERE dni LIKE :dni OR nombre LIKE :nombre OR apellidos LIKE :apellidos";
+
+            $stmt = Conection::getInstance()->getPDO()->prepare($sql);
+            $stmt->execute([
+                ':dni'       => "%" . $texto . "%",
+                ':nombre'    => "%" . $texto . "%",
+                ':apellidos' => "%" . $texto . "%",
+            ]);
+            return (int) $stmt->fetchColumn();
+        } catch (PDOException $e) {
+            return 0;
+        }
+    }
+
     /**
      * Busca la ficha de cliente que pertenece a un usuario.
      *
