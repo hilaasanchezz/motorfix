@@ -33,6 +33,12 @@
         <section id="clientes">
             <h2>Clientes</h2>
 
+            <!-- Buscador: busca el texto en el DNI, el nombre o los apellidos de los clientes -->
+            <div id="buscador-clientes">
+                <input type="text" name="buscar" id="buscar-cliente">
+                <input type="button" value="Buscar" id="boton-buscar-cliente" onClick="buscarClientes()">
+            </div>
+
             <table>
                 <thead>
                     <tr>
@@ -49,6 +55,13 @@
                 <tbody id="lista-clientes">
                 </tbody>
             </table>
+
+            <!-- Botones para pasar de una página de clientes a otra -->
+            <div id="paginador-clientes">
+                <input type="button" value="Anterior" id="anterior-clientes" onClick="paginaAnteriorClientes()">
+                <span id="pagina-clientes">Página 1</span>
+                <input type="button" value="Siguiente" id="siguiente-clientes" onClick="paginaSiguienteClientes()">
+            </div>
 
             <h3>Añadir cliente</h3>
             <form id="form-cliente">

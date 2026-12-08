@@ -19,6 +19,12 @@ let clienteEditando = null;
 // Clientes que se han cargado en la tabla
 let clientes = [];
 
+// Página de la tabla "Clientes" que se está viendo (cada página tiene 5 clientes)
+let paginaClientes = 1;
+
+// Número de clientes que ha encontrado la búsqueda, para saber si hay más páginas
+let totalClientes = 0;
+
 /**
  * Carga todos los clientes en la tabla "Clientes".
  *
@@ -59,7 +65,8 @@ function cargarClientes() {
            cuando se edita un cliente o se elimina con sus vehículos */
         cargarVehiculos();
 
-        ponerTablaClientes();
+        // Pone en la tabla solo los clientes de la página que se está viendo
+        cargarPaginaClientes();
     })
     // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
     .catch((error) => {
@@ -67,19 +74,85 @@ function cargarClientes() {
     });
 }
 
+function cargarPaginaClientes() {
+    /* Prepara la petición con la página que se está viendo y el texto del buscador.
+       Si el buscador está vacío, el servidor devuelve todos los clientes */
+    let request = {
+        action: "listar_pagina",
+        auth_key: localStorage.getItem("auth_key"),
+        data: {
+            pagina: paginaClientes,
+            texto: document.getElementById("buscar-cliente").value,
+        },
+    };
+
+    // Envía la petición por POST a cliente_sw.php
+    fetch(urlCliente, {
+        method: "POST",
+        body: JSON.stringify(request),
+        headers: {
+            "Content-Type": "application/json",
+        },
+    })
+    // Convierte el texto que devuelve el servidor en un objeto de JavaScript
+    .then((res) => res.json())
+    .then((response) => {
+        if (!response.success) {
+            // Si el servidor no devuelve los clientes pone su mensaje en rojo
+            ponerMensaje("mensaje-cliente", response.msg, "error");
+            return;
+        }
+
+        // Guarda cuántos clientes ha encontrado la búsqueda para el botón "Siguiente"
+        totalClientes = response.data.total;
+
+        // Pone el número de la página que se está viendo entre los dos botones
+        document.getElementById("pagina-clientes").textContent = "Página " + paginaClientes;
+
+        ponerTablaClientes(response.data.clientes);
+    })
+    // Si la petición falla (por ejemplo, el servidor no responde) muestra un error
+    .catch((error) => {
+        ponerErrorConexion("mensaje-cliente", error);
+    });
+}
+
+function buscarClientes() {
+    // Vuelve a la primera página para ver desde el principio los clientes encontrados
+    paginaClientes = 1;
+    cargarPaginaClientes();
+}
+
+function paginaAnteriorClientes() {
+    if (paginaClientes > 1) {
+        paginaClientes--;
+        cargarPaginaClientes();
+    }
+}
+
+function paginaSiguienteClientes() {
+    // Solo pasa de página si quedan clientes encontrados después de esta
+    if (paginaClientes * 5 < totalClientes) {
+        paginaClientes++;
+        cargarPaginaClientes();
+    }
+}
+
 /**
- * Pone en la tabla "Clientes" una fila por cada cliente cargado.
+ * Pone en la tabla "Clientes" una fila por cada cliente de la página.
  *
  * Cada fila tiene los datos del cliente en el mismo orden que la cabecera y los botones
  * "Editar" y "Eliminar".
+ *
+ * @param {Array} clientesPagina Clientes de la página que se está viendo
  */
-function ponerTablaClientes() {
+function ponerTablaClientes(clientesPagina) {
     // Vacía la tabla antes de rellenarla para que no se repitan las filas
     const tabla = document.getElementById("lista-clientes");
     tabla.textContent = "";
 
-    for (let i = 0; i < clientes.length; i++) {
-        const cliente = clientes[i];
+    for (let i = 0; i < clientesPagina.length; i++) {
+        const cliente = clientesPagina[i];
         const fila = document.createElement("tr");
 
         anadirCeldas(fila, [cliente.dni, cliente.nombre, cliente.apellidos, cliente.telefono,
