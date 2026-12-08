@@ -26,11 +26,12 @@ let paginaClientes = 1;
 let totalClientes = 0;
 
 /**
- * Carga todos los clientes en la tabla "Clientes".
+ * Carga todos los clientes del taller.
  *
  * Se llama al abrir oficina.html con onLoad="cargarClientes()" en el body. Pide a
- * cliente_sw.php la acción "listar", guarda los clientes en la variable clientes, rellena
- * el desplegable de "Añadir vehículo", carga los vehículos y pone los clientes en la tabla.
+ * cliente_sw.php la acción "listar", guarda los clientes en la variable clientes (para
+ * "Editar" y el desplegable de "Añadir vehículo"), rellena ese desplegable, carga los
+ * vehículos y pone en la tabla la página que se está viendo con cargarPaginaClientes().
  * Si falla, pone el mensaje en rojo.
  */
 function cargarClientes() {
@@ -74,6 +75,15 @@ function cargarClientes() {
     });
 }
 
+/**
+ * Carga en la tabla "Clientes" los clientes de la página que se está viendo.
+ *
+ * Se llama desde cargarClientes(), desde el botón "Buscar" y desde los botones "Anterior"
+ * y "Siguiente". Pide a cliente_sw.php la acción "listar_pagina" con el número de página
+ * (paginaClientes) y el texto del buscador, guarda en totalClientes cuántos ha encontrado,
+ * pone "Página N" entre los botones y pone los clientes de esa página en la tabla.
+ * Si falla, pone el mensaje en rojo.
+ */
 function cargarPaginaClientes() {
     /* Prepara la petición con la página que se está viendo y el texto del buscador.
        Si el buscador está vacío, el servidor devuelve todos los clientes */
@@ -117,12 +127,24 @@ function cargarPaginaClientes() {
     });
 }
 
+/**
+ * Busca los clientes que tienen el texto escrito en el buscador.
+ *
+ * Se llama desde el botón "Buscar" con onClick="buscarClientes()". Vuelve a la primera
+ * página y carga la tabla con los clientes encontrados. Con la caja vacía salen todos.
+ */
 function buscarClientes() {
     // Vuelve a la primera página para ver desde el principio los clientes encontrados
     paginaClientes = 1;
     cargarPaginaClientes();
 }
 
+/**
+ * Vuelve a la página anterior de la tabla "Clientes".
+ *
+ * Se llama desde el botón "Anterior". Si no se está en la primera página, resta 1
+ * a paginaClientes y vuelve a cargar la tabla.
+ */
 function paginaAnteriorClientes() {
     if (paginaClientes > 1) {
         paginaClientes--;
@@ -130,6 +152,13 @@ function paginaAnteriorClientes() {
     }
 }
 
+/**
+ * Pasa a la página siguiente de la tabla "Clientes".
+ *
+ * Se llama desde el botón "Siguiente". Si quedan clientes encontrados después de esta página
+ * (paginaClientes * 5 es menor que totalClientes), suma 1 a paginaClientes y vuelve a
+ * cargar la tabla.
+ */
 function paginaSiguienteClientes() {
     // Solo pasa de página si quedan clientes encontrados después de esta
     if (paginaClientes * 5 < totalClientes) {
