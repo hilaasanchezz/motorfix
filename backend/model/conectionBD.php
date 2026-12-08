@@ -51,8 +51,10 @@ class Conection {
         try {
             $this->pdo = new PDO($dsn, $this->user, $this->pass, $options);
         } catch (\PDOException $e) {
+            /* Pone un mensaje fijo y no el de $e->getMessage(), que enseñaría al navegador
+               datos de la base de datos como el usuario o el servidor */
             header('Content-Type: application/json', true, 500);
-            echo json_encode(['success' => false, 'msg' => 'Error de conexión: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'msg' => 'No se ha podido conectar con la base de datos']);
             exit;
         }
     }
