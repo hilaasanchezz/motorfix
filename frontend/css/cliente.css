@@ -176,6 +176,9 @@ select:focus {
 form input[type="button"],
 #anterior-citas,
 #siguiente-citas,
+#anterior-clientes,
+#siguiente-clientes,
+#boton-buscar-cliente,
 td input[type="button"] {
     grid-column: 1 / -1;
     justify-self: start;
@@ -194,6 +197,9 @@ td input[type="button"] {
 form input[type="button"]:hover,
 #anterior-citas:hover,
 #siguiente-citas:hover,
+#anterior-clientes:hover,
+#siguiente-clientes:hover,
+#boton-buscar-cliente:hover,
 td input[type="button"]:hover {
     background-color: #e06f00;
 }
@@ -212,8 +218,11 @@ td input[type="button"] {
     font-size: 12px;
 }
 
-/* Paginador de citas: separado de la tabla y con los botones en la misma fila que el número de página */
-#paginador-citas {
+/* Paginadores de citas y clientes: separados de la tabla y con los botones en la misma fila que el número de página.
+   El buscador de clientes usa la misma fila para la caja de texto y su botón */
+#paginador-citas,
+#paginador-clientes,
+#buscador-clientes {
     display: flex;
     align-items: center;
     gap: 15px;
